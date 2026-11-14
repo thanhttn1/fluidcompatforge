@@ -46,11 +46,16 @@ public final class PumpContract {
         MethodNode tick = find(pump, "tickServer", "()V");
         MethodNode area = find(pump, "checkAreaTick", "()V");
         MethodNode gather = find(pump, "gatherInfiniteFluidFromWorld", "(Lnet/minecraft/core/Direction;)V");
-        if (tick == null || area == null || gather == null) {
-            return "tickServer, checkAreaTick or gatherInfiniteFluidFromWorld is missing";
+        MethodNode prepare = find(pump, "prepareAreaCheck", "()V");
+        if (tick == null || area == null || gather == null || prepare == null) {
+            return "tickServer, checkAreaTick, prepareAreaCheck or gatherInfiniteFluidFromWorld is missing";
         }
         boolean hasSearchFluid = pump.fields.stream().anyMatch(field -> SEARCH_FLUID.equals(field.name)
                 && "Lnet/minecraft/world/level/material/Fluid;".equals(field.desc));
+        boolean hasOpenList = pump.fields.stream().anyMatch(field -> "openList".equals(field.name) && "Ljava/util/List;".equals(field.desc));
+        if (!hasOpenList) {
+            return "no openList field";
+        }
         if (!hasSearchFluid) {
             return "no searchFluid field";
         }
@@ -62,6 +67,7 @@ public final class PumpContract {
                 expect("checkAreaTick writes searchFluid", countPutField(area, SEARCH_FLUID) > 0 ? 1 : 0, 1),
                 expect("tickServer Utils.drainFluidBlock", count(tick, IE_UTILS, "drainFluidBlock", null), 2),
                 expect("tickServer FluidTank.fill", count(tick, FLUID_TANK, "fill", null), 2),
+                expect("prepareAreaCheck fills openList", count(prepare, "java/util/List", "add", null) > 0 ? 1 : 0, 1),
                 expect("gatherInfiniteFluidFromWorld canConvertToSource", count(gather, FLUID_STATE, "canConvertToSource", null), 1));
         return wrong;
     }

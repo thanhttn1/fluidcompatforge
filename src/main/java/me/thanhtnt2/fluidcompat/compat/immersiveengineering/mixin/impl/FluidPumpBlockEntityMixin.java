@@ -1,6 +1,8 @@
 package me.thanhtnt2.fluidcompat.compat.immersiveengineering.mixin.impl;
 
 import me.thanhtnt2.fluidcompat.compat.immersiveengineering.IePumpBridge;
+import java.util.List;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -9,11 +11,15 @@ import net.minecraft.world.level.material.FluidState;
 import net.minecraftforge.fluids.FluidStack;
 import net.minecraftforge.fluids.capability.IFluidHandler;
 import net.minecraftforge.fluids.capability.templates.FluidTank;
+import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Pseudo;
+import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.Redirect;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
  * The Immersive Engineering Fluid Pump hooks (see {@code IePumpBridge} for what each one is for). They apply or fail as
@@ -40,9 +46,21 @@ public abstract class FluidPumpBlockEntityMixin {
             "Lnet/minecraftforge/fluids/capability/templates/FluidTank;fill(Lnet/minecraftforge/fluids/FluidStack;"
                     + "Lnet/minecraftforge/fluids/capability/IFluidHandler$FluidAction;)I";
 
+    // The pump's list of blocks the next area search starts from
+    @Shadow(remap = false)
+    @Final
+    private List<BlockPos> openList;
+
     // How many mB the world gave less than the SIMULATE step promised; read by the tank fill right after the drain
     @Unique
     private int[] fluidcompat$shortfall = new int[1];
+
+    // ---- where the search starts: a dry start block is replaced by the nearest fluid within reach
+
+    @Inject(method = "prepareAreaCheck()V", at = @At("RETURN"), remap = false, require = 0)
+    private void fluidcompat$moveDryStart(CallbackInfo callback) {
+        IePumpBridge.extendSeeds(((BlockEntity) (Object) this).getLevel(), this.openList);
+    }
 
     // ---- the infinite rule and the area search's "can this fluid be pumped away" filter
 
@@ -85,20 +103,20 @@ public abstract class FluidPumpBlockEntityMixin {
     @Redirect(method = "checkAreaTick()V", at = @At(value = "INVOKE", target = DRAIN_BLOCK, ordinal = 0, remap = false),
             remap = false, require = 0)
     private FluidStack fluidcompat$searchDrain(Level level, BlockPos pos, IFluidHandler.FluidAction action) {
-        return IePumpBridge.drainBlock((BlockEntity) (Object) this, level, pos, action, fluidcompat$shortfall);
+        return IePumpBridge.drainBlock((BlockEntity) (Object) this, level, pos, action, fluidcompat$shortfall, false);
     }
 
     @Redirect(method = "tickServer()V", at = @At(value = "INVOKE", target = DRAIN_BLOCK, ordinal = 0, remap = false),
             remap = false, require = 0)
     private FluidStack fluidcompat$simulateDrain(Level level, BlockPos pos, IFluidHandler.FluidAction action) {
-        return IePumpBridge.drainBlock((BlockEntity) (Object) this, level, pos, action, fluidcompat$shortfall);
+        return IePumpBridge.drainBlock((BlockEntity) (Object) this, level, pos, action, fluidcompat$shortfall, true);
     }
 
     @Redirect(method = "tickServer()V", at = @At(value = "INVOKE", target = DRAIN_BLOCK, ordinal = 1, remap = false),
             remap = false, require = 0)
     private FluidStack fluidcompat$executeDrain(Level level, BlockPos pos, IFluidHandler.FluidAction action) {
         fluidcompat$shortfall[0] = 0;
-        return IePumpBridge.drainBlock((BlockEntity) (Object) this, level, pos, action, fluidcompat$shortfall);
+        return IePumpBridge.drainBlock((BlockEntity) (Object) this, level, pos, action, fluidcompat$shortfall, true);
     }
 
     // ---- what the tank receives

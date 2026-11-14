@@ -13,6 +13,7 @@ import me.thanhtnt2.fluidcompat.api.FluidIntakeResult;
 import me.thanhtnt2.fluidcompat.compat.CompatMixinState;
 import me.thanhtnt2.fluidcompat.compat.common.CompatGate;
 import me.thanhtnt2.fluidcompat.config.FluidCompatModulesConfig;
+import me.thanhtnt2.fluidcompat.core.thin.FluidReach;
 import me.thanhtnt2.fluidcompat.logging.FluidCompatLog;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;

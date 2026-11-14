@@ -168,6 +168,7 @@ public final class YaclConfigScreenFactory {
                 .option(toggle("ieFinitePump", FluidCompatModulesConfig.IE_FINITE_PUMP, installed))
                 .option(toggle("ieNoCobble", FluidCompatModulesConfig.IE_NO_COBBLE_FOR_FINITE, installed))
                 .option(toggle("ieThinFluids", FluidCompatModulesConfig.IE_DRAIN_THIN_FLUIDS, installed))
+                .option(slider("ieIntakeReach", FluidCompatModulesConfig.IE_INTAKE_REACH, 0, 16, 1, installed))
                 .build();
     }
 

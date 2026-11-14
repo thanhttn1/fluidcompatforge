@@ -9,6 +9,7 @@ import me.thanhtnt2.fluidcompat.api.FluidCompatApi;
 import me.thanhtnt2.fluidcompat.compat.CompatMixinState;
 import me.thanhtnt2.fluidcompat.compat.common.CompatGate;
 import me.thanhtnt2.fluidcompat.config.FluidCompatModulesConfig;
+import me.thanhtnt2.fluidcompat.core.thin.FluidReach;
 import me.thanhtnt2.fluidcompat.core.thin.ThinFluidCells;
 import me.thanhtnt2.fluidcompat.logging.FluidCompatLog;
 import net.minecraft.core.BlockPos;
@@ -16,6 +17,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.LiquidBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.Fluid;
@@ -93,6 +95,55 @@ public final class IePumpBridge {
         return fluid;
     }
 
+    // ------------------------------------------------------------------ where the search starts
+
+    /**
+     * Called right after the pump prepares a new area search. The search starts at the block in front of each input side and
+     * only walks through blocks that hold fluid, so when that block is dry the pump finds nothing, even if a thin layer that
+     * will never flow closer lies a block or two away. A dry start is replaced by the nearest fluid block within reach.
+     */
+    public static void extendSeeds(Level level, List<BlockPos> seeds) {
+        try {
+            int reach = FluidCompatModulesConfig.IE_INTAKE_REACH.get();
+            if (level == null || reach <= 0 || !pumpHooksOn() || !FluidCompatModulesConfig.IE_DRAIN_THIN_FLUIDS.get()) {
+                return;
+            }
+            for (int index = 0; index < seeds.size(); index++) {
+                BlockPos seed = seeds.get(index);
+                if (!level.getFluidState(seed).isEmpty()) {
+                    continue;
+                }
+                BlockPos found = nearestFiniteFluid(level, seed, reach);
+                if (found != null && !seeds.contains(found)) {
+                    seeds.set(index, found);
+                    markFirstUse("a dry start was moved to fluid " + found.toShortString());
+                }
+            }
+            IePumpHealth.succeeded();
+        } catch (RuntimeException | LinkageError error) {
+            IePumpHealth.failed("seeds", error);
+        }
+    }
+
+    private static BlockPos nearestFiniteFluid(Level level, BlockPos from, int reach) {
+        FluidReach.Probe probe = (x, y, z) -> seedKind(level, new BlockPos(x, y, z));
+        int[] found = FluidReach.findNearest(probe, from.getX(), from.getY(), from.getZ(), Integer.MIN_VALUE, Integer.MIN_VALUE,
+                Integer.MIN_VALUE, reach, 256);
+        return found == null ? null : new BlockPos(found[0], found[1], found[2]);
+    }
+
+    private static int seedKind(Level level, BlockPos pos) {
+        if (pos.getY() < level.getMinBuildHeight() || pos.getY() >= level.getMaxBuildHeight() || !level.hasChunkAt(pos)) {
+            return FluidReach.BLOCKED;
+        }
+        BlockState state = level.getBlockState(pos);
+        FluidState fluid = state.getFluidState();
+        if (state.getBlock() instanceof LiquidBlock && !fluid.isEmpty()) {
+            return isFinite(fluid.getType()) ? FluidReach.FLUID : FluidReach.BLOCKED;
+        }
+        return state.isAir() || !fluid.isEmpty() ? FluidReach.OPEN : FluidReach.BLOCKED;
+    }
+
     // ------------------------------------------------------------------ the drain of one block
 
     /**
@@ -104,11 +155,11 @@ public final class IePumpBridge {
      *                  can be given the same
      */
     public static FluidStack drainBlock(BlockEntity pump, Level level, BlockPos pos, IFluidHandler.FluidAction action,
-                                        int[] shortfall) {
+                                        int[] shortfall, boolean batch) {
         try {
             if (pumpHooksOn() && FluidCompatModulesConfig.IE_DRAIN_THIN_FLUIDS.get()
                     && ThinFluidCells.isThinManagedCell(level, pos)) {
-                FluidStack thin = drainThinCell(pump, level, pos, action, shortfall);
+                FluidStack thin = drainThinCell(pump, level, pos, action, shortfall, batch);
                 IePumpHealth.succeeded();
                 return thin;
             }
@@ -118,15 +169,21 @@ public final class IePumpBridge {
         return pumpsOwnDrain(level, pos, action);
     }
 
+    // The area search only needs to know "something is here", so it counts the one cell; the pump cycle takes up to a bucket
+    // (what IE's pump takes from a source block) from the thin water around the cell, so thin films do not cost one cycle each
     private static FluidStack drainThinCell(BlockEntity pump, Level level, BlockPos pos, IFluidHandler.FluidAction action,
-                                            int[] shortfall) {
-        int levels = ThinFluidCells.levelsIn(level, pos);
+                                            int[] shortfall, boolean batch) {
+        int levels = batch
+                ? Math.max(1, ThinFluidCells.connectedLevels(level, pos, FluidCompatApi.LEVELS_PER_BUCKET, 40))
+                : ThinFluidCells.levelsIn(level, pos);
         Fluid fluid = ThinFluidCells.normalised(level.getFluidState(pos).getType());
         FluidStack promised = new FluidStack(fluid, levels * FluidCompatApi.MILLIBUCKETS_PER_LEVEL);
         if (action.simulate() || !(level instanceof ServerLevel server)) {
             return promised;
         }
-        int removed = ThinFluidCells.drainCell(server, pump.getBlockPos(), pos, machineId(pump), levels);
+        int removed = batch
+                ? ThinFluidCells.drainBody(server, pump.getBlockPos(), pos, machineId(pump), levels)
+                : ThinFluidCells.drainCell(server, pump.getBlockPos(), pos, machineId(pump), levels);
         shortfall[0] = (levels - removed) * FluidCompatApi.MILLIBUCKETS_PER_LEVEL;
         if (CompatMixinState.markHookReached(FIRST_THIN_HOOK)) {
             FluidCompatLog.info("[immersiveengineering] pump drained a thin {} layer at {} for the first time: {} of {} levels",

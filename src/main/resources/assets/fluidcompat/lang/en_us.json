@@ -105,6 +105,8 @@
   "fluidcompat.option.ieNoCobble.desc": "Do not put cobblestone where the pump drained a finite fluid. IE also has its own switches (server config pump_placeCobble and a per-pump toggle).",
   "fluidcompat.option.ieThinFluids": "Drain thin layers",
   "fluidcompat.option.ieThinFluids.desc": "Also drain partly filled Flowing Fluids blocks, which IE's pump ignores. Each gives exactly the levels it holds.",
+  "fluidcompat.option.ieIntakeReach": "Intake reach",
+  "fluidcompat.option.ieIntakeReach.desc": "How many blocks away from its input side the pump looks for fluid when the block in front of it is dry. 0 = original.",
   "fluidcompat.group.gtceu": "GregTech CEu Modern (Pump)",
   "fluidcompat.group.gtceu.desc": "Lets the electric Pump drain the thin Flowing Fluids layers its own search cannot see, once its source blocks are gone.",
   "fluidcompat.option.gtceuPumpEnabled": "Enabled",

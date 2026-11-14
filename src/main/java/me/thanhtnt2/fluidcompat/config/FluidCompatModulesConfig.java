@@ -56,6 +56,7 @@ public final class FluidCompatModulesConfig {
     public static final ForgeConfigSpec.BooleanValue IE_FINITE_PUMP;
     public static final ForgeConfigSpec.BooleanValue IE_NO_COBBLE_FOR_FINITE;
     public static final ForgeConfigSpec.BooleanValue IE_DRAIN_THIN_FLUIDS;
+    public static final ForgeConfigSpec.IntValue IE_INTAKE_REACH;
 
     public static final ForgeConfigSpec.BooleanValue GTCEU_PUMP_ENABLED;
     public static final ForgeConfigSpec.BooleanValue GTCEU_PUMP_DRAIN_LEFTOVERS;
@@ -260,6 +261,12 @@ public final class FluidCompatModulesConfig {
                 .comment("Let the pump also drain thin Flowing Fluids layers (partly filled blocks), which are not source blocks and "
                         + "which IE's pump ignores. Each thin block gives exactly the levels it holds.")
                 .define("drainThinFluids", true);
+        IE_INTAKE_REACH = BUILDER
+                .comment("How many blocks away from its input side the pump may look for fluid when the block right in front of it "
+                        + "is dry. Flowing Fluids' thin layers stop moving at a small height difference, so water often sits a block or "
+                        + "two away from the pump and IE's own search, which starts at the block in front of the pump, finds nothing. "
+                        + "0 = original: only the block in front of the pump.")
+                .defineInRange("intakeReach", 8, 0, 16);
         BUILDER.pop();
 
         BUILDER.push("gtceu_pump");

@@ -30,6 +30,9 @@ import net.minecraft.world.level.material.FluidState;
  */
 public final class ThinFluidCells {
 
+    // Flowing Fluids gathers from at most 40 connected cells in one call
+    private static final int BODY_CELLS = 40;
+
     private ThinFluidCells() {
     }
 
@@ -57,6 +60,52 @@ public final class ThinFluidCells {
         BlockState state = level.getBlockState(pos);
         FluidState fluid = state.getFluidState();
         return state.getBlock() instanceof LiquidBlock && !fluid.isEmpty() ? fluid.getAmount() : 0;
+    }
+
+    /**
+     * The levels held by the fluid body around {@code origin}: the cell itself plus the free-standing cells of the same fluid
+     * that touch it, directly or through each other, counted up to {@code maxLevels}. Flowing Fluids gathers from the same kind
+     * of body when it is asked for more than one cell holds. This only reads; the intake decides what is really taken.
+     */
+    public static int connectedLevels(Level level, BlockPos origin, int maxLevels, int maxCells) {
+        Fluid fluid = normalised(level.getFluidState(origin).getType());
+        java.util.ArrayDeque<BlockPos> open = new java.util.ArrayDeque<>();
+        java.util.HashSet<BlockPos> seen = new java.util.HashSet<>();
+        open.add(origin.immutable());
+        seen.add(origin.immutable());
+        int total = 0;
+        while (!open.isEmpty() && seen.size() <= maxCells && total < maxLevels) {
+            BlockPos cell = open.poll();
+            int here = levelsIn(level, cell);
+            if (here <= 0 || !normalised(level.getFluidState(cell).getType()).isSame(fluid)) {
+                continue;
+            }
+            total += here;
+            for (net.minecraft.core.Direction direction : net.minecraft.core.Direction.values()) {
+                BlockPos next = cell.relative(direction);
+                if (level.hasChunkAt(next) && seen.add(next)) {
+                    open.add(next);
+                }
+            }
+        }
+        return Math.min(total, maxLevels);
+    }
+
+    /**
+     * Takes up to {@code levels} out of the fluid body around {@code pos} (the cell first, then the cells that touch it),
+     * through the normal intake.
+     *
+     * @return the levels really removed, never more than {@code levels} and never more than the body held
+     */
+    public static int drainBody(ServerLevel level, BlockPos machinePos, BlockPos pos, ResourceLocation machineId, int levels) {
+        int inBody = Math.min(levels, connectedLevels(level, pos, levels, BODY_CELLS));
+        if (inBody <= 0 || !FluidCompatApi.isReady()) {
+            return 0;
+        }
+        Fluid fluid = normalised(level.getFluidState(pos).getType());
+        FluidIntakeResult result = FluidCompatApi.service().requestIntake(
+                new FluidIntakeRequest(level, machinePos, machineId, fluid, inBody, List.of(pos)));
+        return result.managed() ? Math.min(result.drainedLevels(), inBody) : 0;
     }
 
     /**

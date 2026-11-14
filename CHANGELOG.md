@@ -2,6 +2,18 @@
 
 Versioning: `1.X.0` for a big update (new mod support), `1.X.Y` for a small update or fix.
 
+## 1.4.2
+
+* **Fixed: the Immersive Engineering Fluid Pump stopped as soon as only a thin layer was left in front of it.** The pump's
+  search starts at the block in front of its input side and only walks through blocks that hold fluid. Once that block was
+  dry the pump found nothing, even with water a block or two away (thin layers stop moving at a small height difference,
+  so it never came closer). A dry start is now moved to the nearest fluid within `immersive_engineering.intakeReach` blocks
+  (default 8, 0 = original).
+* **Faster thin water draining.** A pump cycle used to take one thin block, a few levels at most, and every restart of the
+  search cost another cycle. A cycle now takes up to a bucket from the thin water around the block, which is what the pump
+  takes from a source block, so IE's own pace (one bucket per cycle) is the limit and nothing else. The pump's tank still
+  receives exactly what the world gave.
+
 ## 1.4.1
 
 * **Fixed: the Immersive Engineering Fluid Pump kept putting cobblestone where it emptied a block.** IE 1.20.1 has no
