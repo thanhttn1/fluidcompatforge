@@ -2,6 +2,23 @@
 
 Versioning: `1.X.0` for a big update (new mod support), `1.X.Y` for a small update or fix.
 
+## 1.5.0
+
+* **New: PneumaticCraft: Repressurized.** The Liquid Hopper and the Gas Lift no longer make endless water. PneumaticCraft leaves
+  a water source in place when it has two water neighbours, which is what made their water infinite. While water is finite they now
+  remove it like any other source. Drones already removed every source block, so they are untouched.
+* **New: the Liquid Hopper drains the thin leftover of a pond.** PneumaticCraft only picks up whole source blocks, so the thin
+  layers Flowing Fluids leaves behind stayed there. The hopper now takes them too, and the world loses exactly the water the
+  hopper receives. By default this needs a Dispenser Upgrade, like the source pickup (`liquidHopperLeftoverWithoutUpgrade`
+  changes that). There is no per-hopper button on this version of Fluid Compat; the settings are in the config.
+* **New: Ad Astra Water Pump.** The pump added a fixed amount of water to its tank every tick without taking anything from the
+  world. Now the world pays for exactly what the pump receives. When the water below runs short the pump waits instead of making
+  water out of nothing. It also keeps running on a thin layer of water below it (`drainThinWater`), which a drained source block
+  turns into, so it does not stop after a few seconds.
+* New config sections `pneumaticcraft_pickup` and `ad_astra_water_pump`, with YACL groups. Existing settings are untouched.
+* Four new mixin configs. Each hook is checked against the other mod's code at start-up and switches itself off, with a line in
+  `logs/fluidcompat/fluidcompat.log`, if that code changed.
+
 ## 1.4.2
 
 * **Fixed: the Immersive Engineering Fluid Pump stopped as soon as only a thin layer was left in front of it.** The pump's

@@ -80,6 +80,8 @@ public final class YaclConfigScreenFactory {
                 .group(buildFluidloggedGroup())
                 .group(buildImmersiveEngineeringGroup())
                 .group(buildGtceuGroup())
+                .group(buildPneumaticCraftGroup())
+                .group(buildAdAstraGroup())
                 .group(buildPipesGroup())
                 .group(buildSweepGroup())
                 .group(buildAutoBalancedGroup())
@@ -192,6 +194,29 @@ public final class YaclConfigScreenFactory {
                 .description(OptionDescription.of(Component.translatable("fluidcompat.group.gtceu.desc")))
                 .option(toggle("gtceuPumpEnabled", FluidCompatModulesConfig.GTCEU_PUMP_ENABLED, installed))
                 .option(toggle("gtceuPumpLeftovers", FluidCompatModulesConfig.GTCEU_PUMP_DRAIN_LEFTOVERS, installed))
+                .build();
+    }
+
+    private static OptionGroup buildPneumaticCraftGroup() {
+        boolean installed = isLoaded("pneumaticcraft");
+        return OptionGroup.createBuilder()
+                .name(Component.translatable("fluidcompat.group.pneumaticcraft"))
+                .description(OptionDescription.of(Component.translatable("fluidcompat.group.pneumaticcraft.desc")))
+                .option(toggle("pncPickupEnabled", FluidCompatModulesConfig.PNC_PICKUP_ENABLED, installed))
+                .option(toggle("pncLeftoverWater", FluidCompatModulesConfig.PNC_LEFTOVER_WATER, installed))
+                .option(toggle("pncLeftoverWithoutUpgrade", FluidCompatModulesConfig.PNC_LEFTOVER_WITHOUT_UPGRADE, installed))
+                .option(toggle("pncLeftoverNeedsOutput", FluidCompatModulesConfig.PNC_LEFTOVER_NEEDS_OUTPUT, installed))
+                .option(slider("pncEmptyRetry", FluidCompatModulesConfig.PNC_EMPTY_RETRY_TICKS, 1, 1200, 1, installed))
+                .build();
+    }
+
+    private static OptionGroup buildAdAstraGroup() {
+        boolean installed = isLoaded("ad_astra");
+        return OptionGroup.createBuilder()
+                .name(Component.translatable("fluidcompat.group.ad_astra"))
+                .description(OptionDescription.of(Component.translatable("fluidcompat.group.ad_astra.desc")))
+                .option(toggle("adAstraPumpEnabled", FluidCompatModulesConfig.ADASTRA_PUMP_ENABLED, installed))
+                .option(toggle("adAstraPumpThinWater", FluidCompatModulesConfig.ADASTRA_PUMP_DRAIN_THIN_WATER, installed))
                 .build();
     }
 

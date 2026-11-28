@@ -6,11 +6,13 @@ import me.thanhtnt2.fluidcompat.api.compat.CompatModule;
 import me.thanhtnt2.fluidcompat.api.compat.CompatModuleRegistry;
 import me.thanhtnt2.fluidcompat.api.compat.CompatStatus;
 import me.thanhtnt2.fluidcompat.api.event.FluidIntakeEvent;
+import me.thanhtnt2.fluidcompat.compat.adastra.AdAstraCompatModule;
 import me.thanhtnt2.fluidcompat.compat.alexscaves.AlexsCavesCompatModule;
 import me.thanhtnt2.fluidcompat.compat.flowingfluids.patches.FlowingFluidsPatchesCompatModule;
 import me.thanhtnt2.fluidcompat.compat.flowingfluids.pipes.FlowingFluidsPipesCompatModule;
 import me.thanhtnt2.fluidcompat.compat.fluidlogged.FluidloggedCompatModule;
 import me.thanhtnt2.fluidcompat.compat.gtceu.GtceuCompatModule;
+import me.thanhtnt2.fluidcompat.compat.pneumaticcraft.PneumaticCraftCompatModule;
 import me.thanhtnt2.fluidcompat.compat.immersiveengineering.ImmersiveEngineeringCompatModule;
 import me.thanhtnt2.fluidcompat.compat.flowingfluids.probe.FlowingFluidsProbeCompatModule;
 import me.thanhtnt2.fluidcompat.compat.info.InfoCompatModule;
@@ -37,7 +39,7 @@ import net.minecraftforge.fml.event.lifecycle.FMLCommonSetupEvent;
  */
 public final class CompatBootstrap {
 
-    private static final List<String> MODS_TO_REPORT = List.of("forge", "flowing_fluids", "mekanism", "mekanismelements", "alexscaves", "fluidlogged", "immersiveengineering", "gtceu");
+    private static final List<String> MODS_TO_REPORT = List.of("forge", "flowing_fluids", "mekanism", "mekanismelements", "alexscaves", "fluidlogged", "immersiveengineering", "gtceu", "pneumaticcraft", "ad_astra", "botarium");
 
     private CompatBootstrap() {
     }
@@ -55,6 +57,8 @@ public final class CompatBootstrap {
         CompatModuleRegistry.register(new ImmersiveEngineeringCompatModule());
         CompatModuleRegistry.register(new FlowingFluidsPipesCompatModule());
         CompatModuleRegistry.register(new GtceuCompatModule());
+        CompatModuleRegistry.register(new PneumaticCraftCompatModule());
+        CompatModuleRegistry.register(new AdAstraCompatModule());
     }
 
     public static void onCommonSetup(FMLCommonSetupEvent event) {

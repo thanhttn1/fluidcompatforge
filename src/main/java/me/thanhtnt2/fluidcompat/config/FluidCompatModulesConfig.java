@@ -60,6 +60,13 @@ public final class FluidCompatModulesConfig {
 
     public static final ForgeConfigSpec.BooleanValue GTCEU_PUMP_ENABLED;
     public static final ForgeConfigSpec.BooleanValue GTCEU_PUMP_DRAIN_LEFTOVERS;
+    public static final ForgeConfigSpec.BooleanValue PNC_PICKUP_ENABLED;
+    public static final ForgeConfigSpec.BooleanValue PNC_LEFTOVER_WATER;
+    public static final ForgeConfigSpec.BooleanValue PNC_LEFTOVER_WITHOUT_UPGRADE;
+    public static final ForgeConfigSpec.BooleanValue PNC_LEFTOVER_NEEDS_OUTPUT;
+    public static final ForgeConfigSpec.IntValue PNC_EMPTY_RETRY_TICKS;
+    public static final ForgeConfigSpec.BooleanValue ADASTRA_PUMP_ENABLED;
+    public static final ForgeConfigSpec.BooleanValue ADASTRA_PUMP_DRAIN_THIN_WATER;
 
     public static final ForgeConfigSpec.BooleanValue FLUIDLOGGED_ENABLED;
     public static final ForgeConfigSpec.ConfigValue<List<? extends String>> FLUIDLOGGED_BLOCKS;
@@ -278,6 +285,42 @@ public final class FluidCompatModulesConfig {
                 .comment("When the pump has no source block left to take, sweep the thin water around its pump head "
                         + "(within sweep.reach) and give the pump exactly the levels the world gave up.")
                 .define("drainLeftovers", true);
+        BUILDER.pop();
+
+        BUILDER.push("pneumaticcraft_pickup");
+        PNC_PICKUP_ENABLED = BUILDER
+                .comment("Needs PneumaticCraft: Repressurized. Its Liquid Hopper and Gas Lift leave a water source block in place "
+                        + "when it has two water neighbours, which makes their water infinite. While water is finite they remove it "
+                        + "like any other source. Drones (Liquid Import) already remove every source block, so they need no hook.")
+                .define("enabled", true);
+        PNC_LEFTOVER_WATER = BUILDER
+                .comment("Liquid Hopper also drains the thin leftover water of a pond (partial levels that PneumaticCraft cannot "
+                        + "pick up because they are not source blocks). The world pays for every level the hopper receives.")
+                .define("liquidHopperLeftoverWater", true);
+        PNC_LEFTOVER_WITHOUT_UPGRADE = BUILDER
+                .comment("Allow the leftover-water drain WITHOUT a Dispenser Upgrade. Off by default so it cannot be used as a "
+                        + "shortcut: with the upgrade the hopper takes whole source blocks too, without it only the thin leftover water.")
+                .define("liquidHopperLeftoverWithoutUpgrade", false);
+        PNC_LEFTOVER_NEEDS_OUTPUT = BUILDER
+                .comment("Only drain leftover water while the hopper's output side has a container that can take water. Off by "
+                        + "default: the hopper's own tank fills up and then simply stops, like PneumaticCraft's own import.")
+                .define("liquidHopperLeftoverNeedsOutput", false);
+        PNC_EMPTY_RETRY_TICKS = BUILDER
+                .comment("After a hopper found no water to drain it waits this many ticks before looking again. Higher = less work.")
+                .defineInRange("emptyRetryTicks", 20, 1, 1200);
+        BUILDER.pop();
+
+        BUILDER.push("ad_astra_water_pump");
+        ADASTRA_PUMP_ENABLED = BUILDER
+                .comment("Needs Ad Astra. Its Water Pump adds water to its tank every tick without taking anything from the world. "
+                        + "With this on the world pays for exactly the water the pump receives, and the pump slows down or "
+                        + "waits when the water below it runs short. Needs a restart to apply the hook; this switch works live.")
+                .define("enabled", true);
+        ADASTRA_PUMP_DRAIN_THIN_WATER = BUILDER
+                .comment("Let the Water Pump keep running on a thin Flowing Fluids layer below it (a partly filled block, which "
+                        + "Minecraft does not call a source). Without this it stops as soon as the world has drained its source block. "
+                        + "Works only while the charging hook above is active.")
+                .define("drainThinWater", true);
         BUILDER.pop();
 
         BUILDER.push("fluidlogged");

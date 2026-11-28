@@ -60,6 +60,14 @@ public final class DebugSnapshot {
                 FluidCompatModulesConfig.IE_FINITE_PUMP.get(), FluidCompatModulesConfig.IE_NO_COBBLE_FOR_FINITE.get(),
                 FluidCompatModulesConfig.IE_DRAIN_THIN_FLUIDS.get(), FluidCompatModulesConfig.GTCEU_PUMP_ENABLED.get(),
                 FluidCompatModulesConfig.GTCEU_PUMP_DRAIN_LEFTOVERS.get());
+        FluidCompatLog.info("mixin allowed [pneumaticcraft_pickup] = {} [pneumaticcraft_hopper] = {} [ad_astra_water_pump] = {} [ad_astra_water_pump_thin] = {}",
+                CompatMixinState.isApplied("pneumaticcraft_pickup"), CompatMixinState.isApplied("pneumaticcraft_hopper"),
+                CompatMixinState.isApplied("ad_astra_water_pump"), CompatMixinState.isApplied("ad_astra_water_pump_thin"));
+        FluidCompatLog.info("config[pneumaticcraft_pickup] enabled={} leftoverWater={} withoutUpgrade={} needsOutput={} emptyRetryTicks={}; config[ad_astra_water_pump] enabled={} thinWater={}",
+                FluidCompatModulesConfig.PNC_PICKUP_ENABLED.get(), FluidCompatModulesConfig.PNC_LEFTOVER_WATER.get(),
+                FluidCompatModulesConfig.PNC_LEFTOVER_WITHOUT_UPGRADE.get(), FluidCompatModulesConfig.PNC_LEFTOVER_NEEDS_OUTPUT.get(),
+                FluidCompatModulesConfig.PNC_EMPTY_RETRY_TICKS.get(), FluidCompatModulesConfig.ADASTRA_PUMP_ENABLED.get(),
+                FluidCompatModulesConfig.ADASTRA_PUMP_DRAIN_THIN_WATER.get());
         FluidCompatLog.info("config[fluidlogged] enabled={} blocks={} loggable={} permeable={} intervalTicks={} perPass={}",
                 FluidCompatModulesConfig.FLUIDLOGGED_ENABLED.get(), FluidCompatModulesConfig.FLUIDLOGGED_BLOCKS.get(),
                 FluidCompatModulesConfig.FLUIDLOGGED_MAKE_FLUIDLOGGABLE.get(), FluidCompatModulesConfig.FLUIDLOGGED_MAKE_PERMEABLE.get(),

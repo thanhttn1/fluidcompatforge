@@ -22,6 +22,8 @@ What it contains:
 | Alex's Caves | 2.0.2 (1.20.1) | The Drain moves exactly the fluid it takes: it drains through Flowing Fluids and pours out only the levels it removed, instead of counting every thin layer as a full block. It also takes fluid from a few blocks around the cell above it, so thin water that stops short of it still gets drained |
 | Immersive Engineering | 10.2.0-183 (1.20.1) | The Fluid Pump stops making free water (its infinite rule is off for finite fluids), drains the pond with its own area search including thin layers, and no longer puts cobblestone where it drained a finite fluid |
 | GregTech CEu Modern | 7.5.3 (1.20.1) | The electric Pump drains the thin layers its source-block search cannot see, once its source blocks are gone, and gives its tank exactly the levels the world gave up |
+| PneumaticCraft: Repressurized | 6.0.23 (1.20.1) | Liquid Hopper, Gas Lift |
+| Ad Astra | 1.15.21 (1.20.1) | Water Pump |
 | Fluidlogged | 2.0.1-beta.2 (1.20.1) | Optional. Floods the blocks you list (the Alex's Caves Copper Valve by default) from the Flowing Fluids water next to them, thin layers included, taking exactly that water out of the world |
 
 ## The sweep guard

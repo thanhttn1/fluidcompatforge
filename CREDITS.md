@@ -8,6 +8,10 @@
   descriptors of the pump and call its own drain method by name. Nothing is copied.
 - **GregTech CEu Modern** by the GregTech CEu team (LGPL-3.0): one hook after the pump cycle; the pump's private state is read
   by name. Nothing is copied.
+- **PneumaticCraft: Repressurized** by desht and MineMaarten (GNU GPLv3): one hook on its shared fluid pickup routine and one
+  after the Liquid Hopper's import. They only name classes and methods of PneumaticCraft. Nothing is copied.
+- **Ad Astra** by Alex Nijjar (Terrarium License): one hook on the Water Pump. It only names a class and its methods; nothing is
+  copied. **Botarium** by CodexAdrian (MIT), which Ad Astra uses for its tanks, is read by name and never linked.
 - **Fluidlogged** by Leximon (MIT; the 1.20.1 build credits MoreThanHidden): optional. One hook adds the listed blocks to
   its "can hold a fluid" and "fluid passes through" answers, and its level extension is called by name to store water.
   Nothing is copied.

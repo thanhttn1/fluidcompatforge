@@ -66,6 +66,10 @@ mixin {
     config "${mod_id}.compat.immersiveengineering.mixins.json"
     config "${mod_id}.compat.gtceu.mixins.json"
     config "${mod_id}.compat.immersiveengineering.cobble.mixins.json"
+    config "${mod_id}.compat.pneumaticcraft.pickup.mixins.json"
+    config "${mod_id}.compat.pneumaticcraft.hopper.mixins.json"
+    config "${mod_id}.compat.adastra.mixins.json"
+    config "${mod_id}.compat.adastra.thinwater.mixins.json"
 }
 
 legacyForge {
@@ -160,7 +164,11 @@ jar {
                     "${mod_id}.compat.fluidlogged.mixins.json",
                     "${mod_id}.compat.immersiveengineering.mixins.json",
                     "${mod_id}.compat.gtceu.mixins.json",
-                    "${mod_id}.compat.immersiveengineering.cobble.mixins.json"
+                    "${mod_id}.compat.immersiveengineering.cobble.mixins.json",
+                    "${mod_id}.compat.pneumaticcraft.pickup.mixins.json",
+                    "${mod_id}.compat.pneumaticcraft.hopper.mixins.json",
+                    "${mod_id}.compat.adastra.mixins.json",
+                    "${mod_id}.compat.adastra.thinwater.mixins.json"
             ].join(',')
     ])
 }
